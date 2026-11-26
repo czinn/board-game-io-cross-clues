@@ -1,5 +1,5 @@
-use rand::seq::SliceRandom;
-use rand::thread_rng;
+use rand::seq::{IndexedRandom, SliceRandom};
+use rand::rng;
 use std::collections::{BTreeMap, HashSet};
 
 use board_game_io_base::error::Error;
@@ -99,7 +99,7 @@ impl GameTrait for Game {
         let votes: Vec<Vec<Vec<PlayerId>>> = (0..size.row)
             .map(|_row| (0..size.col).map(|_col| Vec::new()).collect())
             .collect();
-        tiles.shuffle(&mut thread_rng());
+        tiles.shuffle(&mut rng());
         let player_tiles: BTreeMap<PlayerId, Option<Tile>> =
             players.iter().map(|p| (*p, tiles.pop())).collect();
         let all_word_lists = get_word_lists();
@@ -120,7 +120,7 @@ impl GameTrait for Game {
             return Err(Error::InvalidCreate);
         }
         let labels: Vec<String> = words
-            .choose_multiple(&mut thread_rng(), size.row + size.col)
+            .sample(&mut rng(), size.row + size.col)
             .map(|w| w.clone())
             .collect();
         Ok(Game {
